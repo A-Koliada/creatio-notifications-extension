@@ -464,7 +464,7 @@ class CreatioAPI {
     for (const { filter, name } of odataFilters) {
       try {
         // ✅ ВИПРАВЛЕНО: Прибрано DnContactId з select
-        const path = `/odata/DnAppUser?$filter=${filter}&$top=1&$select=Id,DnContactId,DnSessionCount,DnLastActivityOn,DnIsActive`;
+        const path = `/odata/DnAppUser?$filter=${filter}&$top=1&$select=Id,DnSessionCount,DnLastActivityOn,DnIsActive`;
         LOG(`  🔍 Attempt OData: ${name}`);
         LOG(`     URL: ${path}`);
 
@@ -718,35 +718,33 @@ class CreatioAPI {
 
     if (!contactId) throw new Error("createDnAppUser: no ContactId");
 
-    // ✅ ВСІ ПОЛЯ включаючи обов'язкові Nullable="false"
+    // ✅ Поля згідно Notification.md spec (розділ 5.2, 10.2)
     const userData = {
-      // Lookup на Contact
-      DnContactId: contactId,
+      // Lookup на Contact (spec: DnContact → Lookup → Contact)
+      DnContact: { Id: contactId },
 
-      // Базові поля
-      DnFirstSeenOn: fields?.DnFirstSeenOn || new Date().toISOString(),
+      // Базові поля (spec: DnFerstSeenOn, NOT DnFirstSeenOn)
+      DnFerstSeenOn: fields?.DnFerstSeenOn || fields?.DnFirstSeenOn || new Date().toISOString(),
       DnLastActivityOn: fields?.DnLastActivityOn || new Date().toISOString(),
 
-      // ✅ ОБОВ'ЯЗКОВІ STRING поля (Nullable="false")
+      // STRING поля
       DnNotes: fields?.DnNotes || "",
       DnLastIp: fields?.DnLastIp || "",
       DnLastUserAgent: fields?.DnLastUserAgent || navigator.userAgent || "",
       DnTimeZone: fields?.DnTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Kyiv",
       DnLocale: fields?.DnLocale || navigator.language || "uk-UA",
-      DnWebPushEndpoint: fields?.DnWebPushEndpoint || "",
-      DnBrowserFingerprint: fields?.DnBrowserFingerprint || "",
       DnExternalUserId: fields?.DnExternalUserId || "",
 
       // Статус
       DnIsActive: fields?.DnIsActive !== undefined ? fields.DnIsActive : true,
       DnSessionCount: fields?.DnSessionCount || 1,
 
-      // Дні до деактивації/видалення
+      // Дні до деактивації/видалення (spec: DnDaysUntiDelete, NOT DnDaysUntilDelete)
       DnDaysUntilDeactivation: fields?.DnDaysUntilDeactivation || 14,
-      DnDaysUntilDelete: fields?.DnDaysUntilDelete || 30,
+      DnDaysUntiDelete: fields?.DnDaysUntiDelete || fields?.DnDaysUntilDelete || 30,
 
-      // Налаштування нотифікацій
-      DnNotificationsEnabled: fields?.DnNotificationsEnabled !== undefined ? fields.DnNotificationsEnabled : true,
+      // Налаштування (spec: DnNotificationEnabled, NOT DnNotificationsEnabled)
+      DnNotificationEnabled: fields?.DnNotificationEnabled ?? fields?.DnNotificationsEnabled ?? true,
       DnReceiveNotifications: fields?.DnReceiveNotifications !== undefined ? fields.DnReceiveNotifications : true,
       DnReceiveNotificationsApproval: fields?.DnReceiveNotificationsApproval !== undefined ? fields.DnReceiveNotificationsApproval : true,
       DnReceiveNotificationsEmail: fields?.DnReceiveNotificationsEmail !== undefined ? fields.DnReceiveNotificationsEmail : true,
@@ -828,7 +826,7 @@ class CreatioAPI {
     // ✅ Відповідно до вашого JSON приклад для оновлення
     const allowed = [
       'DnLastActivityOn', 'DnLastIp', 'DnLastUserAgent', 'DnSessionCount',
-      'DnTimeZone', 'DnLocale', 'DnDaysUntilDeactivation', 'DnDaysUntiDelete', 'DnDaysUntilDelete',
+      'DnTimeZone', 'DnLocale', 'DnDaysUntilDeactivation', 'DnDaysUntiDelete',
       'DnIsActive', 'DnNotificationEnabled', 'DnReceiveNotifications', 'DnReceiveNotificationsApproval',
       'DnReceiveNotificationsEmail', 'DnReceiveNotificationsFeed', 'DnReceiveNotificationsProcess',
       'DnReceiveNotificationsTask', 'DnWebPushAllowed', 'DnExternalUserId', 'DnNotes'
@@ -899,16 +897,15 @@ class CreatioAPI {
       DnMessage: message,
       CreatedOn: created,
       DnIsRead: !!isRead,
+      DnNotificationType: raw.DnNotificationType || raw.DnNotificationTypeId || null,
       DnSourceUrl: raw.DnSourceUrl || raw.sourceUrl || null,
-      DnNotificationTypeId: raw.DnNotificationTypeId || raw.notificationTypeId || null,
-      DnNotificationType: raw.DnNotificationType || null,
-      DnPriority: raw.DnPriority || raw.priority || 0,
-      DnContactId: raw.DnContactId || raw.ContactId || null,
-      DnVisaStatusId: raw.DnVisaStatusId || null,
+      DnContactId: raw.DnContactId || raw.ContactId || (raw.DnContact?.Id) || null,
       DnDataRead: raw.DnDataRead || null,
-      DnVisaCanceled: raw.DnVisaCanceled || false,
-      DnVisaNegative: raw.DnVisaNegative || false,
-      DnVisaPositive: raw.DnVisaPositive || false,
+      DnVisaCanceled: !!raw.DnVisaCanceled,
+      DnVisaNegative: !!raw.DnVisaNegative,
+      DnVisaPositive: !!raw.DnVisaPositive,
+      DnDelete: !!raw.DnDelete,
+      ModifiedOn: raw.ModifiedOn || null,
       Raw: raw
     };
   }
@@ -941,8 +938,8 @@ class CreatioAPI {
       LOG("Trying OData without ContactId filter...");
       const top = Math.max(1, Math.min(500, Number(limit) || 100));
       const select = [
-        "Id", "DnTitle", "DnMessage", "DnSourceUrl", "DnIsRead", "DnContactId",
-        "CreatedOn", "DnPriority", "DnNotificationTypeId"
+        "Id", "DnTitle", "DnMessage", "DnNotificationType", "DnSourceUrl", "DnIsRead", "DnDataRead",
+        "DnVisaCanceled", "DnVisaNegative", "DnVisaPositive", "DnDelete", "CreatedOn", "ModifiedOn"
       ].join(",");
 
       let query = `/odata/DnNotifications?$top=${top}&$orderby=CreatedOn desc&$select=${encodeURIComponent(select)}`;
@@ -1078,22 +1075,19 @@ class CreatioAPI {
     try {
       const contactId = await this.getContactId();
       const baseFilters = [
-        `DnRecipientId eq guid'${contactId}'`,
-        `RecipientId eq guid'${contactId}'`,
-        `ContactId eq guid'${contactId}'`,
-        `DnContactId eq guid'${contactId}'`,
-        `DnRecipient/Id eq guid'${contactId}'`,
-        `Recipient/Id eq guid'${contactId}'`,
-        `Contact/Id eq guid'${contactId}'`
+        `DnContact/Id eq guid'${contactId}' and DnDelete eq false`,
+        `DnContactId eq guid'${contactId}' and DnDelete eq false`,
+        `DnRecipient/Id eq guid'${contactId}' and DnDelete eq false`,
+        `RecipientId eq guid'${contactId}' and DnDelete eq false`,
+        `ContactId eq guid'${contactId}' and DnDelete eq false`
       ];
       const tsIso = new Date(sinceTs).toISOString();
-      const byDate = [`CreatedOn gt ${tsIso}`, `SysCreatedOn gt ${tsIso}`];
+      const byDate = [`ModifiedOn gt datetime'${tsIso}'`, `CreatedOn gt ${tsIso}`];
 
       const select = [
-        "Id", "Title", "Name", "Caption", "Subject",
-        "Body", "Message", "Text", "Description",
-        "CreatedOn", "SysCreatedOn",
-        "IsRead", "DnIsRead", "Read"
+        "Id", "DnTitle", "DnMessage", "DnNotificationType", "DnSourceUrl",
+        "DnIsRead", "DnDataRead", "DnVisaCanceled", "DnVisaNegative", "DnVisaPositive",
+        "DnDelete", "CreatedOn", "ModifiedOn"
       ].join(",");
 
       for (const fc of baseFilters) {
@@ -1117,21 +1111,15 @@ class CreatioAPI {
 
   async _tryGetODataNotifications(contactId, { onlyUnread, limit }) {
     const filtersByContact = [
-      `DnContactId eq guid'${contactId}'`,
-      `DnContact/Id eq guid'${contactId}'`,
-      `DnRecipientId eq guid'${contactId}'`,
-      `RecipientId eq guid'${contactId}'`,
-      `ContactId eq guid'${contactId}'`,
-      `DnRecipient/Id eq guid'${contactId}'`,
-      `Recipient/Id eq guid'${contactId}'`,
-      `Contact/Id eq guid'${contactId}'`
+      `DnContact/Id eq guid'${contactId}' and DnDelete eq false`,
+      `DnContactId eq guid'${contactId}' and DnDelete eq false`,
+      `DnRecipientId eq guid'${contactId}' and DnDelete eq false`
     ];
-    const unreadFilters = ['DnIsRead eq false', 'IsRead eq false', 'Read eq false'];
+    const unreadFilters = ['DnIsRead eq false'];
     const top = Math.max(1, Math.min(500, Number(limit) || 100));
     const select = [
-      "Id", "DnTitle", "DnMessage", "DnSourceUrl", "DnIsRead", "DnContactId",
-      "CreatedOn", "DnPriority", "DnNotificationTypeId",
-      "DnVisaStatusId", "DnDataRead", "DnVisaCanceled", "DnVisaNegative", "DnVisaPositive"
+      "Id", "DnTitle", "DnMessage", "DnNotificationType", "DnSourceUrl", "DnIsRead",
+      "DnDataRead", "DnVisaCanceled", "DnVisaNegative", "DnVisaPositive", "DnDelete", "CreatedOn", "ModifiedOn"
     ].join(",");
 
     for (const fc of filtersByContact) {
