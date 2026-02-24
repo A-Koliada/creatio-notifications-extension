@@ -13,96 +13,101 @@
 <body>
   <div class="options-container">
     <header class="options-header">
-      <img src="../assets/icons/icon-48.png" alt="Creatio" class="logo">
-      <h1>Creatio Notifications Settings</h1>
+      <div class="header-main">
+        <img src="../assets/icons/icon-48.png" alt="Creatio" class="logo">
+        <h1 data-i18n="options.title">Creatio Notifications Settings</h1>
+      </div>
+      <div class="settings-actions top-actions">
+        <button class="btn btn-primary" id="saveSettingsBtn" data-i18n="options.save">Save Settings</button>
+        <button class="btn btn-secondary" id="resetSettingsBtn" data-i18n="options.reset">Reset to Defaults</button>
+      </div>
     </header>
 
     <main class="options-content">
-      <!-- Same settings sections as popup but in full page layout -->
       <section class="settings-section">
-        <h2>Connection</h2>
+        <h2 data-i18n="options.sections.connection">Connection</h2>
         <div class="form-group">
-          <label for="creatioUrl">Creatio URL</label>
-          <input type="url" id="creatioUrl" placeholder="https://yourcompany.creatio.com">
+          <label for="creatioUrl" data-i18n="options.fields.creatioUrl">Creatio URL</label>
+          <input type="url" id="creatioUrl" data-i18n-placeholder="options.placeholders.creatioUrl">
         </div>
-        <button class="btn btn-secondary" id="testConnectionBtn">Test Connection</button>
+        <button class="btn btn-secondary" id="testConnectionBtn" data-i18n="options.buttons.test">Test Connection</button>
       </section>
 
       <section class="settings-section">
-        <h2>Synchronization</h2>
+        <h2 data-i18n="options.sections.sync">Synchronization</h2>
         <div class="form-group">
-          <label for="syncInterval">Sync Interval (minutes)</label>
+          <label for="syncInterval" data-i18n="options.fields.syncInterval">Sync Interval (minutes)</label>
           <input type="number" id="syncInterval" min="0.5" step="0.5" max="60" value="0.5">
         </div>
       </section>
 
       <section class="settings-section">
-        <h2>Notifications</h2>
+        <h2 data-i18n="options.sections.notifications">Notifications</h2>
         <div class="form-group">
-          <label for="deliveryMode">Delivery Mode</label>
+          <label for="deliveryMode" data-i18n="options.fields.deliveryMode">Delivery Mode</label>
           <select id="deliveryMode">
-            <option value="miniWindow">Mini Browser Window</option>
-            <option value="systemNotification">System Notification</option>
+            <option value="miniWindow" data-i18n="options.values.miniWindow">Mini Browser Window</option>
+            <option value="systemNotification" data-i18n="options.values.systemNotification">System Notification</option>
           </select>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="notificationTimeout">Display Time (seconds, 0 = manual)</label>
+            <label for="notificationTimeout" data-i18n="options.fields.timeout">Display Time (seconds, 0 = manual)</label>
             <input type="number" id="notificationTimeout" min="0" max="300" value="0">
           </div>
           <div class="form-group">
-            <label for="repeatCount">Repeat Count</label>
-            <input type="text" id="repeatCount" value="3" placeholder="0-20 or Infinity">
+            <label for="repeatCount" data-i18n="options.fields.repeatCount">Repeat Count</label>
+            <input type="text" id="repeatCount" value="3" data-i18n-placeholder="options.placeholders.repeatCount">
           </div>
         </div>
         <div class="form-group">
-          <label for="bringToFrontInterval">Repeat Interval (seconds)</label>
+          <label for="bringToFrontInterval" data-i18n="options.fields.repeatInterval">Repeat Interval (seconds)</label>
           <input type="number" id="bringToFrontInterval" min="5" max="300" value="20">
         </div>
       </section>
 
       <section class="settings-section">
-        <h2>Notification Types</h2>
+        <h2 data-i18n="options.sections.types">Notification Types</h2>
         <div class="notification-types-grid">
           <div class="type-item">
             <label>
               <input type="checkbox" id="type-visa" checked>
-              <span>Visa</span>
+              <span data-i18n="options.types.visa">Visa</span>
             </label>
             <input type="color" id="color-visa" value="#E91E63">
           </div>
           <div class="type-item">
             <label>
               <input type="checkbox" id="type-reminder" checked>
-              <span>Reminder</span>
+              <span data-i18n="options.types.reminder">Reminder</span>
             </label>
             <input type="color" id="color-reminder" value="#FFB800">
           </div>
           <div class="type-item">
             <label>
               <input type="checkbox" id="type-system" checked>
-              <span>System</span>
+              <span data-i18n="options.types.system">System</span>
             </label>
             <input type="color" id="color-system" value="#FF4013">
           </div>
           <div class="type-item">
             <label>
               <input type="checkbox" id="type-email" checked>
-              <span>Email</span>
+              <span data-i18n="options.types.email">Email</span>
             </label>
             <input type="color" id="color-email" value="#00B4D8">
           </div>
           <div class="type-item">
             <label>
               <input type="checkbox" id="type-custom" checked>
-              <span>Custom</span>
+              <span data-i18n="options.types.custom">Custom</span>
             </label>
             <input type="color" id="color-custom" value="#9D4EDD">
           </div>
           <div class="type-item">
             <label>
               <input type="checkbox" id="type-esn" checked>
-              <span>ESN</span>
+              <span data-i18n="options.types.esn">ESN</span>
             </label>
             <input type="color" id="color-esn" value="#29BB74">
           </div>
@@ -110,9 +115,9 @@
       </section>
 
       <section class="settings-section">
-        <h2>Language</h2>
+        <h2 data-i18n="options.sections.language">Language</h2>
         <div class="form-group">
-          <label for="language">Select Language</label>
+          <label for="language" data-i18n="options.fields.language">Select Language</label>
           <select id="language">
             <option value="en">English</option>
             <option value="uk">Українська</option>
@@ -122,31 +127,26 @@
       </section>
 
       <section class="settings-section">
-        <h2>Advanced</h2>
+        <h2 data-i18n="options.sections.advanced">Advanced</h2>
         <div class="checkbox-group">
           <label>
             <input type="checkbox" id="debugMode">
-            <span>Debug Mode</span>
+            <span data-i18n="options.fields.debugMode">Debug Mode</span>
           </label>
           <label>
             <input type="checkbox" id="autoMarkAsRead">
-            <span>Auto Mark as Read</span>
+            <span data-i18n="options.fields.autoMarkAsRead">Auto Mark as Read</span>
           </label>
           <label>
             <input type="checkbox" id="showOnStartup" checked>
-            <span>Show on Startup</span>
+            <span data-i18n="options.fields.showOnStartup">Show on Startup</span>
           </label>
         </div>
       </section>
-
-      <div class="settings-actions">
-        <button class="btn btn-primary btn-large" id="saveSettingsBtn">Save Settings</button>
-        <button class="btn btn-secondary" id="resetSettingsBtn">Reset to Defaults</button>
-      </div>
     </main>
 
     <footer class="options-footer">
-      <p>&copy; 2025 Denvento-Opus. All rights reserved.</p>
+      <p data-i18n="options.footer">&copy; 2026 Denvento-Opus. All rights reserved.</p>
     </footer>
   </div>
 

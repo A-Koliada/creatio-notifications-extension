@@ -93,6 +93,14 @@ async function setIcon(kind) {
   }
 }
 
+// ============================================
+// SYSTEM EVENT LISTENERS
+// ============================================
+eventBus.on('connection:state', async ({ state }) => {
+  logger.info('[ServiceWorker] Connection state event:', state);
+  await setIcon(state);
+});
+
 async function getBpmCsrfToken() {
   return new Promise((resolve) => {
     try {
@@ -234,7 +242,6 @@ async function initializeBackend(creatioUrl, options = {}) {
         // Check for auth errors
         if (response.status === 401) {
           connectionState.transition('error', { reason: 'unauthorized' });
-          await setIcon('disconnected');
           throw new Error('AUTH_REQUIRED');
         }
 
@@ -281,7 +288,6 @@ async function initializeBackend(creatioUrl, options = {}) {
 
     // Update UI
     connectionState.transition('connected');
-    await setIcon('connected');
     backendState.isInitialized = true;
 
     logger.info('[ServiceWorker] Backend fully initialized');
@@ -298,7 +304,6 @@ async function initializeBackend(creatioUrl, options = {}) {
     logger.error('[ServiceWorker] Initialization error:', error);
     backendState.isInitialized = false;
     connectionState.transition('error', { error: error.message });
-    await setIcon('error');
     return { success: false, error: error.message };
   }
 }

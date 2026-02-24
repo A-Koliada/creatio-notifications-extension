@@ -1,9 +1,6 @@
-/**
- * Options Page Logic
- */
-
 import { settingsStore } from '../storage/settings-store.js';
 import { logger } from '../utils/logger.js';
+import { i18n } from '../utils/i18n.js';
 
 class OptionsPage {
   constructor() {
@@ -12,13 +9,28 @@ class OptionsPage {
 
   async init() {
     try {
+      await i18n.init();
       await this.loadSettings();
       this.populateForm();
       this.setupEventListeners();
+      this.translateUI();
       logger.info('Options page initialized');
     } catch (error) {
       logger.error('Error initializing options page:', error);
     }
+  }
+
+  translateUI() {
+    i18n.translatePage();
+  }
+
+  showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
   }
 
   async loadSettings() {
@@ -45,7 +57,7 @@ class OptionsPage {
     ['visa', 'reminder', 'system', 'email', 'custom', 'esn'].forEach(type => {
       const enabled = this.settings.notificationTypes?.[type] !== false;
       const color = this.settings.notificationColors?.[type] || this.getDefaultColor(type);
-      
+
       document.getElementById(`type-${type}`).checked = enabled;
       document.getElementById(`color-${type}`).value = color;
     });
@@ -67,6 +79,21 @@ class OptionsPage {
     document.getElementById('testConnectionBtn').addEventListener('click', () => this.testConnection());
     document.getElementById('saveSettingsBtn').addEventListener('click', () => this.saveSettings());
     document.getElementById('resetSettingsBtn').addEventListener('click', () => this.resetSettings());
+    document.getElementById('language').addEventListener('change', (e) => this.handleLanguageChange(e.target.value));
+  }
+
+  async handleLanguageChange(locale) {
+    try {
+      await i18n.setLocale(locale);
+      this.translateUI();
+      // Update form after translation (for placeholders)
+      this.populateForm();
+      this.showToast(i18n.t('options.messages.languageChanged'), 'success');
+      logger.info('Language changed to:', locale);
+    } catch (error) {
+      logger.error('Error changing language:', error);
+      this.showToast('Failed to change language', 'error');
+    }
   }
 
   async saveSettings() {
@@ -93,30 +120,30 @@ class OptionsPage {
 
       await settingsStore.saveAll(settings);
       this.settings = settings;
-      
+
       // Notify background script and initialize backend with new URL
-      const initResult = await chrome.runtime.sendMessage({ 
-        action: 'saveSettings', 
+      const initResult = await chrome.runtime.sendMessage({
+        action: 'saveSettings',
         creatioUrl: settings.creatioUrl,
-        settings 
+        settings
       });
 
       if (initResult?.success) {
-        this.showToast('Settings saved and backend initialized', 'success');
+        this.showToast(i18n.t('options.messages.saveSuccess'), 'success');
         logger.info('Settings saved and backend initialized');
       } else {
         const error = initResult?.error || 'Unknown error';
-        this.showToast(`Settings saved, but backend failed: ${error}`, 'warning');
+        this.showToast(`${i18n.t('options.messages.saveWarning')}: ${error}`, 'warning');
         logger.warn('Settings saved, but backend init failed:', error);
       }
     } catch (error) {
       logger.error('Error saving settings:', error);
-      this.showToast('Failed to save settings: ' + error.message, 'error');
+      this.showToast(i18n.t('options.messages.saveError') + ': ' + error.message, 'error');
     }
   }
 
   async resetSettings() {
-    if (!confirm('Are you sure you want to reset all settings to defaults?')) {
+    if (!confirm(i18n.t('options.confirmations.reset'))) {
       return;
     }
 
@@ -124,41 +151,42 @@ class OptionsPage {
       await settingsStore.reset();
       await this.loadSettings();
       this.populateForm();
-      this.showToast('Settings reset to defaults', 'success');
+      this.translateUI(); // Re-translate after reset if default language changed
+      this.showToast(i18n.t('options.messages.resetSuccess'), 'success');
     } catch (error) {
       logger.error('Error resetting settings:', error);
-      this.showToast('Failed to reset settings', 'error');
+      this.showToast(i18n.t('options.messages.resetError'), 'error');
     }
   }
 
   async testConnection() {
     const button = document.getElementById('testConnectionBtn');
     const originalText = button.textContent;
-    
-    button.textContent = 'Testing...';
+
+    button.textContent = i18n.t('options.buttons.testing');
     button.disabled = true;
 
     try {
       const creatioUrl = document.getElementById('creatioUrl').value.trim();
-      
+
       if (!creatioUrl) {
-        this.showToast('Please enter a Creatio URL first', 'warning');
+        this.showToast(i18n.t('options.messages.enterUrl'), 'warning');
         return;
       }
 
-      const response = await chrome.runtime.sendMessage({ 
+      const response = await chrome.runtime.sendMessage({
         action: 'testConnection',
-        creatioUrl 
+        creatioUrl
       });
 
       if (response.success) {
-        this.showToast('Connection successful! ✓', 'success');
+        this.showToast(i18n.t('options.messages.connectionSuccess'), 'success');
       } else {
-        this.showToast('Connection failed: ' + (response.error || 'Unknown error'), 'error');
+        this.showToast(i18n.t('options.messages.connectionError') + ': ' + (response.error || 'Unknown error'), 'error');
       }
     } catch (error) {
       logger.error('Error testing connection:', error);
-      this.showToast('Connection test failed', 'error');
+      this.showToast(i18n.t('options.messages.connectionFailed'), 'error');
     } finally {
       button.textContent = originalText;
       button.disabled = false;
@@ -170,9 +198,9 @@ class OptionsPage {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
     toast.textContent = message;
-    
+
     container.appendChild(toast);
-    
+
     setTimeout(() => {
       toast.classList.add('fade-out');
       setTimeout(() => toast.remove(), 300);

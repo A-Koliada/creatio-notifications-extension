@@ -9,13 +9,13 @@ const ZERO_GUID = "00000000-0000-0000-0000-000000000000";
 
 
 class DnAppUserManager {
-    constructor(creatioAPI) {
-      this.api = creatioAPI;
-      this.lastRegistrationTime = null;
-      this.registrationCooldown = 30000; // 30 секунд cooldown
-      this.cacheKey = 'dnAppUserCache';
-      this.settingsDebounce = null;
-    }
+  constructor(creatioAPI) {
+    this.api = creatioAPI;
+    this.lastRegistrationTime = null;
+    this.registrationCooldown = 30000; // 30 секунд cooldown
+    this.cacheKey = 'dnAppUserCache';
+    this.settingsDebounce = null;
+  }
 
   /**
    * Видаляє поля, які не можна змінювати при оновленні існуючого DnAppUser.
@@ -58,7 +58,7 @@ class DnAppUserManager {
     cache[contactId] = { ...(cache[contactId] || {}), lastAttempt: Date.now() };
     await this._saveCache(cache);
   }
-  
+
   // ============================================
   // GET USER IP ADDRESS
   // ============================================
@@ -69,7 +69,7 @@ class DnAppUserManager {
         method: 'GET',
         headers: { 'Accept': 'application/json' }
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         if (data.ip) {
@@ -80,14 +80,14 @@ class DnAppUserManager {
     } catch (e) {
       LOG("⚠️ Could not get IP from ipify:", e.message);
     }
-    
+
     // Fallback - спробуємо ipapi.co
     try {
       const response = await fetch('https://ipapi.co/json/', {
         method: 'GET',
         headers: { 'Accept': 'application/json' }
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         if (data.ip) {
@@ -98,7 +98,7 @@ class DnAppUserManager {
     } catch (e) {
       LOG("⚠️ Could not get IP from ipapi:", e.message);
     }
-    
+
     LOG("⚠️ Could not determine user IP");
     return "";
   }
@@ -108,8 +108,8 @@ class DnAppUserManager {
   // ============================================
   async registerOrUpdateUser(additionalFields = {}) {
     // Cooldown для запобігання занадто частих запитів
-    if (this.lastRegistrationTime && 
-        (Date.now() - this.lastRegistrationTime < this.registrationCooldown)) {
+    if (this.lastRegistrationTime &&
+      (Date.now() - this.lastRegistrationTime < this.registrationCooldown)) {
       LOG("⏳ Cooldown active, skipping registration");
       return { skipped: true, reason: "cooldown" };
     }
@@ -119,20 +119,20 @@ class DnAppUserManager {
     try {
       // 1. Отримати ContactId
       let contactId = null;
-      
+
       try {
         contactId = await this.api.getContactId();
         LOG("👤 Got ContactId via standard method:", contactId);
       } catch (error) {
         LOG("⚠️ Standard ContactId method failed, trying fallback...");
-        
+
         // FALLBACK: Спробувати взяти ContactId з існуючих нотифікацій
         try {
           const notifications = await this.api.getNotifications();
           if (notifications && notifications.length > 0) {
             // Беремо ContactId з першої нотифікації
             const notifContactId = notifications[0].DnContactId || notifications[0].ContactId;
-            
+
             // ✅ Перевірка на NULL GUID
             if (notifContactId && notifContactId !== ZERO_GUID) {
               contactId = notifContactId;
@@ -149,14 +149,14 @@ class DnAppUserManager {
           LOG("⚠️ Could not get ContactId from notifications:", notifError.message);
         }
       }
-      
+
       // Перевірка на NULL GUID (системний/порожній ContactId)
       if (!contactId || contactId === ZERO_GUID) {
         WARN("❌ Cannot register: ContactId is null/system (empty or ZERO-GUID)");
         WARN("   This is normal for Creatio Studio - DnAppUser requires real ContactId");
         return { success: false, error: "No valid ContactId", isSystemId: contactId === ZERO_GUID };
       }
-      
+
       LOG("👤 Using Contact ID:", contactId);
 
       let existingUser = null;
@@ -266,10 +266,10 @@ class DnAppUserManager {
         DnReceiveNotificationsTask: true,
         DnWebPushAllowed: false
       });
-      
+
       // Отримати IP адресу (асинхронно)
       const userIp = await this.getUserIp();
-      
+
       const sessionCount = (existingUser?.DnSessionCount || 0) + 1;
 
       const userData = {
@@ -290,7 +290,6 @@ class DnAppUserManager {
         // Settings поля
         DnDaysUntilDeactivation: settings.DnDaysUntilDeactivation ?? 14,
         DnDaysUntiDelete: settings.DnDaysUntilDelete ?? settings.DnDaysUntiDelete ?? 30,
-        DnDaysUntilDelete: settings.DnDaysUntilDelete ?? settings.DnDaysUntiDelete ?? 30,
         DnIsActive: settings.DnIsActive ?? true,
         DnNotificationEnabled: settings.DnNotificationEnabled ?? true,
         DnReceiveNotifications: settings.DnReceiveNotifications ?? true,
@@ -304,7 +303,7 @@ class DnAppUserManager {
         // Додаткові
         ...additionalFields
       };
-      
+
       LOG("📝 User data to save:", {
         ...userData,
         DnLastIp: userIp ? userIp : "(empty)"
@@ -323,11 +322,10 @@ class DnAppUserManager {
 
         // Оновлюємо тільки якщо змінились
         const fieldsToCheck = [
-          'DnLastIp','DnLastUserAgent','DnLocale','DnTimeZone',
-          'DnDaysUntilDeactivation','DnDaysUntiDelete','DnDaysUntilDelete','DnIsActive',
-          'DnNotificationEnabled','DnReceiveNotifications','DnReceiveNotificationsApproval',
-          'DnReceiveNotificationsEmail','DnReceiveNotificationsFeed','DnReceiveNotificationsProcess',
-          'DnReceiveNotificationsTask','DnWebPushAllowed','DnExternalUserId','DnNotes'
+          'DnLastIp', 'DnLastUserAgent', 'DnLocale', 'DnTimeZone',
+          'DnNotificationEnabled', 'DnReceiveNotifications', 'DnReceiveNotificationsApproval',
+          'DnReceiveNotificationsEmail', 'DnReceiveNotificationsFeed', 'DnReceiveNotificationsProcess',
+          'DnReceiveNotificationsTask', 'DnWebPushAllowed', 'DnExternalUserId', 'DnNotes'
         ];
 
         for (const key of fieldsToCheck) {
@@ -344,7 +342,7 @@ class DnAppUserManager {
         }
 
         const success = await this.api.updateDnAppUser(existingUser.Id, updateData);
-        
+
         if (success) {
           LOG("✅ DnAppUser successfully updated");
           this.lastRegistrationTime = Date.now();
@@ -391,7 +389,7 @@ class DnAppUserManager {
       };
 
       const result = await this.api.createDnAppUser(createData);
-      
+
       if (result?.Id) {
         LOG("✅ DnAppUser successfully created with ID:", result.Id);
         this.lastRegistrationTime = Date.now();
@@ -411,9 +409,9 @@ class DnAppUserManager {
 
     } catch (error) {
       WARN("❌ Registration error:", error);
-      return { 
-        success: false, 
-        error: error.message || String(error) 
+      return {
+        success: false,
+        error: error.message || String(error)
       };
     }
   }
@@ -425,7 +423,7 @@ class DnAppUserManager {
     if (!contactId) {
       contactId = await this.api.getContactId();
     }
-    
+
     if (!contactId) {
       return null;
     }
