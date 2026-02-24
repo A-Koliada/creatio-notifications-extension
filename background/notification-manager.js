@@ -5,12 +5,21 @@ class NotificationManager {
   constructor() {
     this.systemNotificationRegistry = new Map(); // chromeNotificationId -> payload
     this.popupWindows = new Map(); // payloadId -> windowId
+    this.activeNotificationWindows = new Map(); // notificationId -> windowId
 
     if (chrome?.windows?.onRemoved) {
       chrome.windows.onRemoved.addListener((windowId) => {
+        // Cleanup popupWindows
         for (const [payloadId, trackedId] of this.popupWindows.entries()) {
           if (trackedId === windowId) {
             this.popupWindows.delete(payloadId);
+            break;
+          }
+        }
+        // Cleanup activeNotificationWindows
+        for (const [notifId, trackedId] of this.activeNotificationWindows.entries()) {
+          if (trackedId === windowId) {
+            this.activeNotificationWindows.delete(notifId);
             break;
           }
         }
@@ -93,6 +102,18 @@ class NotificationManager {
     });
 
     const url = chrome.runtime.getURL(`pages/notification-popup.html?${params.toString()}`);
+
+    // Anti-spam: check if window for this ID already exists
+    if (this.activeNotificationWindows.has(payloadId)) {
+      const oldWindowId = this.activeNotificationWindows.get(payloadId);
+      try {
+        await chrome.windows.remove(oldWindowId);
+        logger.debug('[NotificationManager] Closed existing window for notification:', payloadId);
+      } catch (err) {
+        /* ignore - might be already closed */
+      }
+    }
+
     const windowInfo = await chrome.windows.create({
       url,
       type: 'popup',
@@ -105,6 +126,7 @@ class NotificationManager {
 
     if (windowInfo?.id) {
       this.popupWindows.set(payloadId, windowInfo.id);
+      this.activeNotificationWindows.set(payloadId, windowInfo.id);
     }
 
     return windowInfo?.id;

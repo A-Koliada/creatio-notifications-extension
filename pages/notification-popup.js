@@ -16,13 +16,13 @@ class NotificationPopup {
     try {
       // Parse URL parameters
       this.parseUrlParams();
-      
+
       // Render notification
       this.render();
-      
+
       // Setup event listeners
       this.setupEventListeners();
-      
+
       logger.info('Notification popup initialized');
     } catch (error) {
       logger.error('Error initializing notification popup:', error);
@@ -31,7 +31,7 @@ class NotificationPopup {
 
   parseUrlParams() {
     const params = new URLSearchParams(window.location.search);
-    
+
     this.config = {
       id: params.get('id'),
       title: params.get('title'),
@@ -58,24 +58,14 @@ class NotificationPopup {
     // Content
     document.getElementById('notificationTitle').textContent = this.config.title;
     document.getElementById('notificationMessage').textContent = this.config.message;
-    
+
     const date = dateFormatter.formatDate(this.config.createdOn);
     document.getElementById('notificationDate').textContent = date;
 
-    // Visa dropdown
-    if (this.config.isVisa) {
-      const visaDropdown = document.getElementById('visaDropdown');
-      visaDropdown.classList.remove('hidden');
-      
-      // Populate options
-      const select = document.getElementById('visaSelect');
-      select.innerHTML = '<option value="">Select decision...</option>';
-      this.config.visaOptions.forEach(option => {
-        const optionEl = document.createElement('option');
-        optionEl.value = option;
-        optionEl.textContent = this.formatVisaOption(option);
-        select.appendChild(optionEl);
-      });
+    // Visa actions
+    if (this.config.isVisa || (this.config.type === 'ead36165-104e-463a-86e0-252f444c13a2') || (this.config.title || '').toLowerCase().includes('visa')) {
+      const visaActions = document.getElementById('visaActions') || this.createVisaActions();
+      visaActions.classList.remove('hidden');
     }
 
     // Auto-close timer
@@ -88,9 +78,10 @@ class NotificationPopup {
     document.getElementById('closeBtn').addEventListener('click', () => this.close());
     document.getElementById('doneBtn').addEventListener('click', () => this.markAsDone());
     document.getElementById('openBtn').addEventListener('click', () => this.openInCreatio());
-    
-    if (this.config.isVisa) {
-      document.getElementById('visaSubmitBtn').addEventListener('click', () => this.submitVisa());
+
+    if (this.config.isVisa || (this.config.type === 'ead36165-104e-463a-86e0-252f444c13a2') || (this.config.title || '').toLowerCase().includes('visa')) {
+      document.getElementById('approveBtn')?.addEventListener('click', () => this.voteOnVisa('positive'));
+      document.getElementById('rejectBtn')?.addEventListener('click', () => this.voteOnVisa('negative'));
     }
   }
 
@@ -101,7 +92,7 @@ class NotificationPopup {
         data: { id: this.config.id }
       });
       await this.updateReadState(this.config.id, true);
-      
+
       this.close();
     } catch (error) {
       logger.error('Error marking as done:', error);
@@ -118,10 +109,10 @@ class NotificationPopup {
       }
 
       const fullUrl = `${creatioUrl.replace(/\/$/, '')}/${(this.config.sourceUrl || '').replace(/^\//, '')}`;
-      
+
       // Open in new tab
       await chrome.tabs.create({ url: fullUrl });
-      
+
       // Mark as read
       await this.markAsDone();
     } catch (error) {
@@ -129,18 +120,11 @@ class NotificationPopup {
     }
   }
 
-  async submitVisa() {
-    const select = document.getElementById('visaSelect');
-    const decision = select.value;
-    
-    if (!decision) {
-      alert('Please select a decision');
-      return;
-    }
-
+  async voteOnVisa(decision) {
+    logger.info(`Voting on visa: ${decision}`);
     try {
       await chrome.runtime.sendMessage({
-        action: 'submitVisa',
+        action: 'voteOnVisa',
         data: {
           id: this.config.id,
           decision: decision
@@ -148,12 +132,23 @@ class NotificationPopup {
       });
       await this.updateVisaDecision(this.config.id, decision);
       await this.updateReadState(this.config.id, true);
-      
       this.close();
     } catch (error) {
-      logger.error('Error submitting visa:', error);
-      alert('Failed to submit vote');
+      logger.error('Error voting on visa:', error);
     }
+  }
+
+  createVisaActions() {
+    const container = document.querySelector('.notification-actions');
+    const visaDiv = document.createElement('div');
+    visaDiv.id = 'visaActions';
+    visaDiv.className = 'visa-actions';
+    visaDiv.innerHTML = `
+      <button id="approveBtn" class="btn btn-visa-approve" data-i18n="popup.approve">Approve</button>
+      <button id="rejectBtn" class="btn btn-visa-reject" data-i18n="popup.reject">Reject</button>
+    `;
+    container.insertBefore(visaDiv, container.firstChild);
+    return visaDiv;
   }
 
   close() {

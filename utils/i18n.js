@@ -92,10 +92,29 @@ export class I18n {
 
     this.currentLocale = locale;
 
+    // Спеціальний фікс для української: примусове перезавантаження ресурсів
+    if (locale === 'uk') {
+      try {
+        const ukUrl = chrome.runtime.getURL(`assets/locales/uk.json`);
+        const res = await fetch(ukUrl);
+        if (res.ok) {
+          this.translations['uk'] = await res.json();
+          logger.debug('Manual UK force-fetch completed');
+        }
+      } catch (err) {
+        logger.error('Failed to force-fetch UK translations', err);
+      }
+    }
+
     // Зберегти вибір мови
     await chrome.storage.sync.set({ language: locale });
 
     logger.info(`Locale changed to: ${locale}`);
+
+    // Оновити сторінку якщо ми в контексті DOM
+    if (typeof document !== 'undefined') {
+      this.translatePage();
+    }
   }
 
   /**

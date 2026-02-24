@@ -1,25 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Creatio Notifications - Settings</title>
-  
+
   <link rel="stylesheet" href="../ui/styles/variables.css">
   <link rel="stylesheet" href="../ui/styles/common.css">
   <link rel="stylesheet" href="../ui/styles/animations.css">
   <link rel="stylesheet" href="options.css">
 </head>
+
 <body>
   <div class="options-container">
+    <div class="settings-actions top-actions main-actions">
+      <button class="btn btn-primary" id="saveSettingsBtn" data-i18n="options.save">Save Settings</button>
+      <button class="btn btn-secondary" id="resetSettingsBtn" data-i18n="options.reset">Reset to Defaults</button>
+    </div>
+
     <header class="options-header">
       <div class="header-main">
         <img src="../assets/icons/icon-48.png" alt="Creatio" class="logo">
         <h1 data-i18n="options.title">Creatio Notifications Settings</h1>
-      </div>
-      <div class="settings-actions top-actions">
-        <button class="btn btn-primary" id="saveSettingsBtn" data-i18n="options.save">Save Settings</button>
-        <button class="btn btn-secondary" id="resetSettingsBtn" data-i18n="options.reset">Reset to Defaults</button>
       </div>
     </header>
 
@@ -30,7 +33,8 @@
           <label for="creatioUrl" data-i18n="options.fields.creatioUrl">Creatio URL</label>
           <input type="url" id="creatioUrl" data-i18n-placeholder="options.placeholders.creatioUrl">
         </div>
-        <button class="btn btn-secondary" id="testConnectionBtn" data-i18n="options.buttons.test">Test Connection</button>
+        <button class="btn btn-secondary" id="testConnectionBtn" data-i18n="options.buttons.test">Test
+          Connection</button>
       </section>
 
       <section class="settings-section">
@@ -47,12 +51,14 @@
           <label for="deliveryMode" data-i18n="options.fields.deliveryMode">Delivery Mode</label>
           <select id="deliveryMode">
             <option value="miniWindow" data-i18n="options.values.miniWindow">Mini Browser Window</option>
-            <option value="systemNotification" data-i18n="options.values.systemNotification">System Notification</option>
+            <option value="systemNotification" data-i18n="options.values.systemNotification">System Notification
+            </option>
           </select>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="notificationTimeout" data-i18n="options.fields.timeout">Display Time (seconds, 0 = manual)</label>
+            <label for="notificationTimeout" data-i18n="options.fields.timeout">Display Time (seconds, 0 =
+              manual)</label>
             <input type="number" id="notificationTimeout" min="0" max="300" value="0">
           </div>
           <div class="form-group">
@@ -154,4 +160,5 @@
 
   <script type="module" src="options.js"></script>
 </body>
+
 </html>

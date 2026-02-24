@@ -708,7 +708,7 @@ class CreatioAPI {
   // ============================================
 
   async createDnAppUser(fields) {
-    LOG("createDnAppUser: fields =", fields);
+    LOG("createDnAppUser (DataService): fields =", fields);
 
     const contactId =
       fields?.DnContactId ||
@@ -718,97 +718,55 @@ class CreatioAPI {
 
     if (!contactId) throw new Error("createDnAppUser: no ContactId");
 
-    // ✅ Поля згідно Notification.md spec (розділ 5.2, 10.2)
-    const userData = {
-      // Lookup на Contact (spec: DnContact → Lookup → Contact)
-      DnContact: { Id: contactId },
-
-      // Базові поля (spec: DnFerstSeenOn, NOT DnFirstSeenOn)
-      DnFerstSeenOn: fields?.DnFerstSeenOn || fields?.DnFirstSeenOn || new Date().toISOString(),
-      DnLastActivityOn: fields?.DnLastActivityOn || new Date().toISOString(),
-
-      // STRING поля
-      DnNotes: fields?.DnNotes || "",
-      DnLastIp: fields?.DnLastIp || "",
-      DnLastUserAgent: fields?.DnLastUserAgent || navigator.userAgent || "",
-      DnTimeZone: fields?.DnTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Kyiv",
-      DnLocale: fields?.DnLocale || navigator.language || "uk-UA",
-      DnExternalUserId: fields?.DnExternalUserId || "",
-
-      // Статус
-      DnIsActive: fields?.DnIsActive !== undefined ? fields.DnIsActive : true,
-      DnSessionCount: fields?.DnSessionCount || 1,
-
-      // Дні до деактивації/видалення (spec: DnDaysUntiDelete, NOT DnDaysUntilDelete)
-      DnDaysUntilDeactivation: fields?.DnDaysUntilDeactivation || 14,
-      DnDaysUntiDelete: fields?.DnDaysUntiDelete || fields?.DnDaysUntilDelete || 30,
-
-      // Налаштування (spec: DnNotificationEnabled, NOT DnNotificationsEnabled)
-      DnNotificationEnabled: fields?.DnNotificationEnabled ?? fields?.DnNotificationsEnabled ?? true,
-      DnReceiveNotifications: fields?.DnReceiveNotifications !== undefined ? fields.DnReceiveNotifications : true,
-      DnReceiveNotificationsApproval: fields?.DnReceiveNotificationsApproval !== undefined ? fields.DnReceiveNotificationsApproval : true,
-      DnReceiveNotificationsEmail: fields?.DnReceiveNotificationsEmail !== undefined ? fields.DnReceiveNotificationsEmail : true,
-      DnReceiveNotificationsFeed: fields?.DnReceiveNotificationsFeed !== undefined ? fields.DnReceiveNotificationsFeed : true,
-      DnReceiveNotificationsProcess: fields?.DnReceiveNotificationsProcess !== undefined ? fields.DnReceiveNotificationsProcess : true,
-      DnReceiveNotificationsTask: fields?.DnReceiveNotificationsTask !== undefined ? fields.DnReceiveNotificationsTask : true,
-
-      // Web Push
-      DnWebPushAllowed: fields?.DnWebPushAllowed !== undefined ? fields.DnWebPushAllowed : false
+    // Поля згідно Notification.md spec
+    const columnValues = {
+      Items: {
+        "DnContact": this._cvGuid(contactId),
+        "DnFerstSeenOn": this._cvParam(fields?.DnFerstSeenOn || fields?.DnFirstSeenOn || new Date().toISOString(), 7), // DateTime
+        "DnLastActivityOn": this._cvParam(fields?.DnLastActivityOn || new Date().toISOString(), 7),
+        "DnNotes": this._cvText(fields?.DnNotes || ""),
+        "DnLastIp": this._cvText(fields?.DnLastIp || ""),
+        "DnLastUserAgent": this._cvText(fields?.DnLastUserAgent || navigator.userAgent || ""),
+        "DnTimeZone": this._cvText(fields?.DnTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Kyiv"),
+        "DnLocale": this._cvText(fields?.DnLocale || navigator.language || "uk-UA"),
+        "DnExternalUserId": this._cvText(fields?.DnExternalUserId || ""),
+        "DnIsActive": this._cvBool(fields?.DnIsActive !== undefined ? fields.DnIsActive : true),
+        "DnSessionCount": this._cvParam(fields?.DnSessionCount || 1, 4), // Integer
+        "DnDaysUntilDeactivation": this._cvParam(fields?.DnDaysUntilDeactivation || 14, 4),
+        "DnDaysUntiDelete": this._cvParam(fields?.DnDaysUntiDelete || fields?.DnDaysUntilDelete || 30, 4),
+        "DnNotificationEnabled": this._cvBool(fields?.DnNotificationEnabled ?? fields?.DnNotificationsEnabled ?? true),
+        "DnReceiveNotifications": this._cvBool(fields?.DnReceiveNotifications !== undefined ? fields.DnReceiveNotifications : true),
+        "DnReceiveNotificationsApproval": this._cvBool(fields?.DnReceiveNotificationsApproval !== undefined ? fields.DnReceiveNotificationsApproval : true),
+        "DnReceiveNotificationsEmail": this._cvBool(fields?.DnReceiveNotificationsEmail !== undefined ? fields.DnReceiveNotificationsEmail : true),
+        "DnReceiveNotificationsFeed": this._cvBool(fields?.DnReceiveNotificationsFeed !== undefined ? fields.DnReceiveNotificationsFeed : true),
+        "DnReceiveNotificationsProcess": this._cvBool(fields?.DnReceiveNotificationsProcess !== undefined ? fields.DnReceiveNotificationsProcess : true),
+        "DnReceiveNotificationsTask": this._cvBool(fields?.DnReceiveNotificationsTask !== undefined ? fields.DnReceiveNotificationsTask : true),
+        "DnWebPushAllowed": this._cvBool(fields?.DnWebPushAllowed !== undefined ? fields.DnWebPushAllowed : false)
+      }
     };
 
-    LOG("Creating DnAppUser with all required fields:", userData);
+    const body = {
+      RootSchemaName: "DnAppUser",
+      ColumnValues: columnValues
+    };
 
-    // ✅ ТІЛЬКИ OData (EntityDataService видалено через HTTP 401 помилки)
     try {
-      LOG("🔄 Trying OData POST to /odata/DnAppUser...");
+      LOG("🔄 Trying DataService InsertQuery...");
+      const response = await this.post("/DataService/json/SyncReply/InsertQuery", body);
+      const data = this._ensureJsonOrThrow(response, "DataService Insert");
 
-      const response = await this.post("/odata/DnAppUser", userData);
-      LOG("✅ OData insert response:", response);
-
-      const createdId = response?.data?.Id || response?.data?.d?.Id || response?.data?.value?.Id;
-
-      // Даємо час на збереження
-      await new Promise(r => setTimeout(r, 800));
-
-      // Перевіряємо що запис створився
-      const created = await this.getDnAppUser(contactId);
-      if (created?.Id) {
-        LOG("✅ DnAppUser created successfully with ID:", created.Id);
-        // ✅ Cache immediately to prevent duplicate creation within same cycle
-        if (!this._getDnAppUserCache) this._getDnAppUserCache = {};
-        this._getDnAppUserCache[`dnappuser_${cid}`] = { data: created, timestamp: Date.now() };
-        return created;
-      } else if (createdId) {
-        LOG("✅ DnAppUser created (id from response):", createdId);
-        const record = { Id: createdId, DnContactId: contactId, DnContact: { Id: contactId } };
-        // ✅ Cache immediately
-        if (!this._getDnAppUserCache) this._getDnAppUserCache = {};
-        this._getDnAppUserCache[`dnappuser_${cid}`] = { data: record, timestamp: Date.now() };
-        return record;
+      if (data.success) {
+        const createdId = data.id || data.primaryColumnValue;
+        LOG("✅ DnAppUser created successfully (DataService):", createdId);
+        return { Id: createdId, DnContactId: contactId };
       } else {
-        WARN("⚠️ OData POST succeeded but cannot find created record");
-        return null;
+        throw new Error(data.errorInfo?.message || "DataService insert failed");
       }
     } catch (e) {
-      // ✅ HTTP 403 - Studio обмеження (нормально)
-      if (e?.message?.includes("HTTP 403")) {
-        WARN("⚠️ POST to DnAppUser blocked (HTTP 403)");
-        WARN("   This is normal for Creatio Studio - POST operations are restricted");
-        WARN("   DnAppUser will work on production tenant");
-        return null;
-      }
-
-      // Якщо це network error - не логуємо як критичну помилку
-      if (e?.message?.includes("Failed to fetch")) {
-        WARN("⚠️ Network error during create - will retry on next attempt");
-        return null;
-      }
-
-      WARN("❌ OData insert failed:", e?.message || e);
+      WARN("❌ DataService insert failed:", e?.message);
       return null;
     }
   }
-
 
   // ------------------------------
   // Update DnAppUser
@@ -819,11 +777,10 @@ class CreatioAPI {
   // ============================================
 
   async updateDnAppUser(dnAppUserId, fields) {
-    LOG("updateDnAppUser: id =", dnAppUserId, "fields =", fields);
+    LOG("updateDnAppUser (DataService): id =", dnAppUserId, "fields =", fields);
 
     if (!dnAppUserId) throw new Error("updateDnAppUser: no DnAppUser ID");
 
-    // ✅ Відповідно до вашого JSON приклад для оновлення
     const allowed = [
       'DnLastActivityOn', 'DnLastIp', 'DnLastUserAgent', 'DnSessionCount',
       'DnTimeZone', 'DnLocale', 'DnDaysUntilDeactivation', 'DnDaysUntiDelete',
@@ -831,50 +788,49 @@ class CreatioAPI {
       'DnReceiveNotificationsEmail', 'DnReceiveNotificationsFeed', 'DnReceiveNotificationsProcess',
       'DnReceiveNotificationsTask', 'DnWebPushAllowed', 'DnExternalUserId', 'DnNotes'
     ];
-    const updateData = {};
+
+    const Items = {};
     for (const key of allowed) {
       if (key in fields && fields[key] !== undefined) {
-        updateData[key] = fields[key];
+        // Map types correctly
+        if (key.includes('Date') || key.includes('On')) {
+          Items[key] = { "Expression": { "ExpressionType": 2, "Parameter": { "DataValueType": 7, "Value": fields[key] } } };
+        } else if (key.includes('Count') || key.includes('Days')) {
+          Items[key] = { "Expression": { "ExpressionType": 2, "Parameter": { "DataValueType": 4, "Value": fields[key] } } };
+        } else if (key.startsWith('DnIs') || key.includes('Enabled') || key.includes('Receive') || key.includes('Allowed')) {
+          Items[key] = { "Expression": { "ExpressionType": 2, "Parameter": { "DataValueType": 12, "Value": !!fields[key] } } };
+        } else {
+          Items[key] = { "Expression": { "ExpressionType": 2, "Parameter": { "DataValueType": 1, "Value": String(fields[key]) } } };
+        }
       }
     }
-    delete updateData.DnContact;
-    delete updateData.DnContactId;
-    delete updateData.ContactId;
-    delete updateData.DnFirstSeenOn;
-    delete updateData.DnFerstSeenOn;
-    delete updateData.CreatedOn;
-    delete updateData.createdOn;
 
-    LOG("📤 Updating DnAppUser with fields:", JSON.stringify(updateData, null, 2));
+    const body = {
+      RootSchemaName: "DnAppUser",
+      ColumnValues: { Items },
+      Filters: {
+        FilterType: 6,
+        ComparisonType: 3,
+        LeftExpression: { ExpressionType: 0, ColumnPath: "Id" },
+        RightExpression: { ExpressionType: 2, Parameter: { DataValueType: 10, Value: dnAppUserId } }
+      }
+    };
 
-    // ✅ ВИПРАВЛЕНО: без guid' в URL
     try {
-      LOG("🔍 Trying OData PATCH...");
-      const guidId = dnAppUserId.includes("guid'") ? dnAppUserId : `guid'${dnAppUserId.replace(/[{}]/g, '')}'`;
-      await this.patch(`/odata/DnAppUser(${guidId})`, updateData);
-      LOG("✅ DnAppUser updated via OData");
-      return true;
-    } catch (e) {
-      WARN("❌ OData PATCH failed:", e?.message);
-      LOG("   💡 Full error:", e);
+      LOG("🔄 Trying DataService UpdateQuery...");
+      const response = await this.post("/DataService/json/SyncReply/UpdateQuery", body);
+      const data = this._ensureJsonOrThrow(response, "DataService Update");
 
-      // Fallback: EntityDataService Update
-      try {
-        const Items = {};
-        Object.entries(updateData).forEach(([k, v]) => {
-          if (v === undefined) return;
-          Items[k] = { "value": v };
-        });
-        const body = { RootSchemaName: "DnAppUser", PrimaryColumnValue: dnAppUserId, ColumnValues: { Items } };
-        await this.post("/ServiceModel/EntityDataService.svc/Update", body);
-        LOG("✅ DnAppUser updated via EntityDataService");
+      if (data.success) {
+        LOG("✅ DnAppUser updated successfully (DataService)");
         return true;
-      } catch (e2) {
-        WARN("❌ EntityDataService update failed:", e2?.message || e2);
+      } else {
+        throw new Error(data.errorInfo?.message || "DataService update failed");
       }
+    } catch (e) {
+      WARN("❌ DataService update failed:", e?.message);
+      return false;
     }
-
-    return false;
   }
 
   // ------------------------------
@@ -1510,8 +1466,6 @@ class CreatioAPI {
       }
     }
   }
-
-
 }
 
 export const creatioAPI = new CreatioAPI();
