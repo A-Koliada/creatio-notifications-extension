@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification</title>
+  <link rel="stylesheet" href="../ui/styles/variables.css">
+  <link rel="stylesheet" href="../ui/styles/common.css">
+  <link rel="stylesheet" href="../ui/styles/animations.css">
+  <link rel="stylesheet" href="notification-popup.css">
+</head>
+<body>
+  <div class="notification-popup fade-in">
+    <!-- Header with Type -->
+    <div class="notification-popup-header">
+      <span class="notification-type" id="notificationType"></span>
+      <button class="close-btn" id="closeBtn" title="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="notification-popup-content">
+      <div class="notification-title" id="notificationTitle"></div>
+      <div class="notification-message" id="notificationMessage"></div>
+      <div class="notification-date" id="notificationDate"></div>
+    </div>
+
+    <!-- Visa Dropdown (if applicable) -->
+    <div class="visa-dropdown hidden" id="visaDropdown">
+      <label>Vote:</label>
+      <select id="visaSelect">
+        <option value="">Select decision...</option>
+        <option value="Positive">✓ Positive</option>
+        <option value="Negative">✗ Negative</option>
+        <option value="Canceled">⊘ Canceled</option>
+      </select>
+      <button class="btn btn-primary btn-small" id="visaSubmitBtn">Submit Vote</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="notification-popup-actions">
+      <button class="btn btn-primary" id="doneBtn">Done</button>
+      <button class="btn btn-secondary" id="openBtn">Open in Creatio</button>
+    </div>
+  </div>
+
+  <script type="module" src="notification-popup.js"></script>
+</body>
+</html>

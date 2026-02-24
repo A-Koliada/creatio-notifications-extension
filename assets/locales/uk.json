@@ -1,0 +1,170 @@
+{
+  "appName": "Creatio Notifications",
+  "appDescription": "Сповіщення та керування для Creatio CRM",
+  
+  "common": {
+    "ok": "OK",
+    "cancel": "Скасувати",
+    "save": "Зберегти",
+    "delete": "Видалити",
+    "edit": "Редагувати",
+    "close": "Закрити",
+    "back": "Назад",
+    "next": "Далі",
+    "done": "Готово",
+    "loading": "Завантаження...",
+    "error": "Помилка",
+    "success": "Успішно",
+    "warning": "Попередження",
+    "info": "Інформація",
+    "search": "Пошук",
+    "filter": "Фільтр",
+    "all": "Всі",
+    "none": "Немає",
+    "yes": "Так",
+    "no": "Ні"
+  },
+  
+  "tabs": {
+    "notifications": "Повідомлення",
+    "settings": "Налаштування",
+    "instructions": "Інструкції",
+    "feedback": "Зворотний зв'язок"
+  },
+  
+  "notifications": {
+    "title": "Повідомлення",
+    "empty": "Немає повідомлень",
+    "emptyDescription": "Тут з'являться ваші сповіщення з Creatio",
+    "unread": "Непрочитані",
+    "read": "Прочитані",
+    "markAsRead": "Позначити прочитаним",
+    "markAsUnread": "Позначити непрочитаним",
+    "deleteConfirm": "Видалити це повідомлення?",
+    "deleteSuccess": "Повідомлення видалено",
+    "openInCreatio": "Відкрити в Creatio",
+    "syncNow": "Синхронізувати",
+    "lastSync": "Остання синхронізація",
+    "never": "Ніколи",
+    "justNow": "Щойно",
+    "minutesAgo": "{{count}} хв тому",
+    "hoursAgo": "{{count}} год тому",
+    "yesterday": "Вчора",
+    "daysAgo": "{{count}} дн тому"
+  },
+  
+  "notificationTypes": {
+    "visa": "Віза",
+    "reminder": "Нагадування",
+    "system": "Система",
+    "email": "Email",
+    "custom": "Власне",
+    "esn": "ESN"
+  },
+  
+  "visa": {
+    "vote": "Проголосувати",
+    "positive": "Позитивно",
+    "negative": "Негативно",
+    "canceled": "Скасовано",
+    "voteSuccess": "Голос збережено",
+    "voteError": "Помилка голосування"
+  },
+  
+  "settings": {
+    "title": "Налаштування",
+    "connection": "Підключення",
+    "creatioUrl": "URL Creatio",
+    "creatioUrlPlaceholder": "https://yourcompany.creatio.com",
+    "testConnection": "Перевірити підключення",
+    "connectionSuccess": "Підключення успішне",
+    "connectionError": "Помилка підключення",
+    
+    "sync": "Синхронізація",
+    "syncInterval": "Інтервал синхронізації",
+    "syncIntervalUnit": "хвилин",
+    "syncManual": "Вручну",
+    
+    "notifications": "Сповіщення",
+    "deliveryMode": "Режим доставки",
+    "miniWindow": "Міні-вікно браузера",
+    "systemNotification": "Системне сповіщення",
+    "notificationTimeout": "Час показу",
+    "notificationTimeoutUnit": "секунд",
+    "manualClose": "Вручну",
+    "repeatCount": "Кількість повторів",
+    "infinity": "Безкінечно",
+    "bringToFrontInterval": "Інтервал повтору",
+    "bringToFrontIntervalUnit": "секунд",
+    
+    "notificationTypes": "Типи сповіщень",
+    "enableType": "Увімкнути {{type}}",
+    "typeColors": "Кольори типів",
+    
+    "language": "Мова",
+    "selectLanguage": "Виберіть мову",
+    
+    "advanced": "Додатково",
+    "debugMode": "Режим відладки",
+    "autoMarkAsRead": "Автоматично позначати прочитаним",
+    "showOnStartup": "Показувати при запуску",
+    "enableSound": "Увімкнути звук",
+    
+    "saveSuccess": "Налаштування збережено",
+    "saveError": "Помилка збереження",
+    "resetConfirm": "Скинути всі налаштування?",
+    "resetSuccess": "Налаштування скинуто"
+  },
+  
+  "instructions": {
+    "title": "Інструкції",
+    "welcome": "Ласкаво просимо!",
+    "step1": "Крок 1: Налаштування підключення",
+    "step1Description": "Введіть URL вашого Creatio інстансу в налаштуваннях",
+    "step2": "Крок 2: Авторизація",
+    "step2Description": "Увійдіть в Creatio через браузер. Розширення автоматично використає вашу сесію",
+    "step3": "Крок 3: Налаштування сповіщень",
+    "step3Description": "Виберіть режим доставки та інші параметри показу сповіщень",
+    "step4": "Крок 4: Готово!",
+    "step4Description": "Тепер ви будете отримувати сповіщення з Creatio",
+    "needHelp": "Потрібна допомога?",
+    "contactUs": "Зв'яжіться з нами"
+  },
+  
+  "feedback": {
+    "title": "Зворотний зв'язок",
+    "rating": "Оцініть розширення",
+    "message": "Ваше повідомлення",
+    "messagePlaceholder": "Поділіться вашими думками, побажаннями або повідомте про проблеми...",
+    "send": "Надіслати",
+    "sendSuccess": "Дякуємо за відгук!",
+    "sendError": "Помилка відправки",
+    "ratingRequired": "Будь ласка, поставте оцінку"
+  },
+  
+  "connection": {
+    "disconnected": "Відключено",
+    "connecting": "Підключення...",
+    "connected": "Підключено",
+    "error": "Помилка підключення"
+  },
+  
+  "errors": {
+    "networkError": "Помилка мережі. Перевірте з'єднання з інтернетом",
+    "authError": "Помилка авторизації. Увійдіть в Creatio",
+    "storageError": "Помилка сховища. Очистіть кеш браузера",
+    "validationError": "Невірні дані. Перевірте введену інформацію",
+    "apiError": "Помилка API Creatio. Спробуйте пізніше",
+    "unknownError": "Невідома помилка. Спробуйте ще раз",
+    "invalidUrl": "Невірний формат URL",
+    "invalidCreatioUrl": "URL повинен бути Creatio інстансом"
+  },
+  
+  "date": {
+    "justNow": "щойно",
+    "minutesAgo": "хв тому",
+    "hoursAgo": "год тому",
+    "yesterday": "вчора",
+    "minShort": "хв"
+  }
+}

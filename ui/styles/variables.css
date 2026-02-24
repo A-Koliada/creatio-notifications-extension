@@ -1,0 +1,101 @@
+/**
+ * CSS Variables - Дизайн токени для Creatio Notifications
+ */
+
+:root {
+  /* === ОСНОВНІ КОЛЬОРИ === */
+  --color-bg-dark: #2c2c2f;              /* Фон додатку */
+  --color-bg-light: #d7d7d7;             /* Фон контенту */
+  --color-bg-lighter: #f5f5f5;           /* Світліший фон */
+  
+  /* === АКЦЕНТНІ КОЛЬОРИ === */
+  --color-accent-orange: #FF4013;        /* Головний акцент */
+  --color-accent-green: #29BB74;         /* Успіх/активні елементи */
+  --color-accent-green-bright: #12C66A;  /* Яскраво-зелений індикатор */
+  
+  /* === СТАТУСИ === */
+  --color-error: #FF5A3C;                /* Помилка */
+  --color-error-alt: #ff4c03;            /* Альтернативний червоний */
+  --color-warning: #FFC107;              /* Попередження */
+  --color-success: #4CAF50;              /* Успіх */
+  
+  /* === СТАНИ ПІДКЛЮЧЕННЯ === */
+  --color-connecting: #ff9300;           /* Підключення */
+  --color-connecting-alt: #be9c6e;       /* Текст підключення */
+  --color-connected: #00ff69;            /* Підключено */
+  --color-connected-text: #00963e;       /* Текст підключено */
+  --color-error-indicator: #ff2c00;      /* Індикатор помилки */
+  --color-error-text: #cb7b6a;           /* Текст помилки */
+  
+  /* === ТИПИ ПОВІДОМЛЕНЬ (за замовчуванням) === */
+  --color-type-visa: #E91E63;            /* Visa (рожевий) */
+  --color-type-reminder: #FFB800;        /* Reminder (жовтий) */
+  --color-type-system: #FF4013;          /* System (помаранчевий) */
+  --color-type-email: #00B4D8;           /* Email (блакитний) */
+  --color-type-custom: #9D4EDD;          /* Custom (фіолетовий) */
+  --color-type-esn: #29BB74;             /* ESN (зелений) */
+  
+  /* === ТЕКСТ === */
+  --color-text-primary: #0f0f0f;         /* Основний текст */
+  --color-text-secondary: #666666;       /* Вторинний текст */
+  --color-text-disabled: #b9b9b9;        /* Прочитані повідомлення */
+  --color-text-light: #ffffff;           /* Світлий текст */
+  --color-text-muted: #757575;           /* Приглушений текст */
+  --color-text-description: #957485;     /* Описи */
+  
+  /* === РОЗДІЛЮВАЧІ === */
+  --color-divider: #4e525a;
+  
+  /* === ІНШІ === */
+  --color-hover-overlay: rgba(0, 0, 0, 0.05);
+  --color-shadow: rgba(0, 0, 0, 0.1);
+  
+  /* === РОЗМІРИ === */
+  --header-height: 56px;
+  --nav-height: 48px;
+  --footer-height: 40px;
+  
+  /* === SPACING === */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 20px;
+  --spacing-xl: 24px;
+  
+  /* === BORDER RADIUS === */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 22px;
+  
+  /* === SHADOWS === */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.2);
+  
+  /* === TRANSITIONS === */
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 250ms ease-in-out;
+  --transition-slow: 400ms ease-in-out;
+  
+  /* === TYPOGRAPHY === */
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  /* === Z-INDEX === */
+  --z-header: 100;
+  --z-nav: 90;
+  --z-dropdown: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}

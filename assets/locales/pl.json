@@ -1,0 +1,170 @@
+{
+  "appName": "Creatio Notifications",
+  "appDescription": "Powiadomienia i zarządzanie dla Creatio CRM",
+  
+  "common": {
+    "ok": "OK",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "delete": "Usuń",
+    "edit": "Edytuj",
+    "close": "Zamknij",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "done": "Gotowe",
+    "loading": "Ładowanie...",
+    "error": "Błąd",
+    "success": "Sukces",
+    "warning": "Ostrzeżenie",
+    "info": "Informacja",
+    "search": "Szukaj",
+    "filter": "Filtr",
+    "all": "Wszystkie",
+    "none": "Brak",
+    "yes": "Tak",
+    "no": "Nie"
+  },
+  
+  "tabs": {
+    "notifications": "Powiadomienia",
+    "settings": "Ustawienia",
+    "instructions": "Instrukcje",
+    "feedback": "Opinie"
+  },
+  
+  "notifications": {
+    "title": "Powiadomienia",
+    "empty": "Brak powiadomień",
+    "emptyDescription": "Twoje powiadomienia z Creatio pojawią się tutaj",
+    "unread": "Nieprzeczytane",
+    "read": "Przeczytane",
+    "markAsRead": "Oznacz jako przeczytane",
+    "markAsUnread": "Oznacz jako nieprzeczytane",
+    "deleteConfirm": "Usunąć to powiadomienie?",
+    "deleteSuccess": "Powiadomienie usunięte",
+    "openInCreatio": "Otwórz w Creatio",
+    "syncNow": "Synchronizuj",
+    "lastSync": "Ostatnia synchronizacja",
+    "never": "Nigdy",
+    "justNow": "Właśnie teraz",
+    "minutesAgo": "{{count}} min temu",
+    "hoursAgo": "{{count}} godz temu",
+    "yesterday": "Wczoraj",
+    "daysAgo": "{{count}} dni temu"
+  },
+  
+  "notificationTypes": {
+    "visa": "Wiza",
+    "reminder": "Przypomnienie",
+    "system": "System",
+    "email": "Email",
+    "custom": "Niestandardowe",
+    "esn": "ESN"
+  },
+  
+  "visa": {
+    "vote": "Głosuj",
+    "positive": "Pozytywnie",
+    "negative": "Negatywnie",
+    "canceled": "Anulowane",
+    "voteSuccess": "Głos zapisany",
+    "voteError": "Błąd głosowania"
+  },
+  
+  "settings": {
+    "title": "Ustawienia",
+    "connection": "Połączenie",
+    "creatioUrl": "URL Creatio",
+    "creatioUrlPlaceholder": "https://yourcompany.creatio.com",
+    "testConnection": "Test połączenia",
+    "connectionSuccess": "Połączenie udane",
+    "connectionError": "Błąd połączenia",
+    
+    "sync": "Synchronizacja",
+    "syncInterval": "Interwał synchronizacji",
+    "syncIntervalUnit": "minut",
+    "syncManual": "Ręcznie",
+    
+    "notifications": "Powiadomienia",
+    "deliveryMode": "Tryb dostarczania",
+    "miniWindow": "Małe okno przeglądarki",
+    "systemNotification": "Powiadomienie systemowe",
+    "notificationTimeout": "Czas wyświetlania",
+    "notificationTimeoutUnit": "sekund",
+    "manualClose": "Ręcznie",
+    "repeatCount": "Liczba powtórzeń",
+    "infinity": "Nieskończoność",
+    "bringToFrontInterval": "Interwał powtórzeń",
+    "bringToFrontIntervalUnit": "sekund",
+    
+    "notificationTypes": "Typy powiadomień",
+    "enableType": "Włącz {{type}}",
+    "typeColors": "Kolory typów",
+    
+    "language": "Język",
+    "selectLanguage": "Wybierz język",
+    
+    "advanced": "Zaawansowane",
+    "debugMode": "Tryb debugowania",
+    "autoMarkAsRead": "Automatycznie oznaczaj jako przeczytane",
+    "showOnStartup": "Pokaż przy starcie",
+    "enableSound": "Włącz dźwięk",
+    
+    "saveSuccess": "Ustawienia zapisane",
+    "saveError": "Błąd zapisu",
+    "resetConfirm": "Zresetować wszystkie ustawienia?",
+    "resetSuccess": "Ustawienia zresetowane"
+  },
+  
+  "instructions": {
+    "title": "Instrukcje",
+    "welcome": "Witamy!",
+    "step1": "Krok 1: Konfiguracja połączenia",
+    "step1Description": "Wprowadź URL swojej instancji Creatio w ustawieniach",
+    "step2": "Krok 2: Autoryzacja",
+    "step2Description": "Zaloguj się do Creatio w przeglądarce. Rozszerzenie automatycznie użyje Twojej sesji",
+    "step3": "Krok 3: Konfiguracja powiadomień",
+    "step3Description": "Wybierz tryb dostarczania i inne ustawienia wyświetlania powiadomień",
+    "step4": "Krok 4: Gotowe!",
+    "step4Description": "Teraz będziesz otrzymywać powiadomienia z Creatio",
+    "needHelp": "Potrzebujesz pomocy?",
+    "contactUs": "Skontaktuj się z nami"
+  },
+  
+  "feedback": {
+    "title": "Opinie",
+    "rating": "Oceń to rozszerzenie",
+    "message": "Twoja wiadomość",
+    "messagePlaceholder": "Podziel się swoimi przemyśleniami, sugestiami lub zgłoś problemy...",
+    "send": "Wyślij",
+    "sendSuccess": "Dziękujemy za opinię!",
+    "sendError": "Błąd wysyłania",
+    "ratingRequired": "Proszę wystawić ocenę"
+  },
+  
+  "connection": {
+    "disconnected": "Rozłączono",
+    "connecting": "Łączenie...",
+    "connected": "Połączono",
+    "error": "Błąd połączenia"
+  },
+  
+  "errors": {
+    "networkError": "Błąd sieci. Sprawdź połączenie internetowe",
+    "authError": "Błąd autoryzacji. Zaloguj się do Creatio",
+    "storageError": "Błąd pamięci. Wyczyść pamięć podręczną przeglądarki",
+    "validationError": "Nieprawidłowe dane. Sprawdź wprowadzone informacje",
+    "apiError": "Błąd API Creatio. Spróbuj później",
+    "unknownError": "Nieznany błąd. Spróbuj ponownie",
+    "invalidUrl": "Nieprawidłowy format URL",
+    "invalidCreatioUrl": "URL musi być instancją Creatio"
+  },
+  
+  "date": {
+    "justNow": "właśnie teraz",
+    "minutesAgo": "min temu",
+    "hoursAgo": "godz temu",
+    "yesterday": "wczoraj",
+    "minShort": "m"
+  }
+}

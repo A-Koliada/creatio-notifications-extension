@@ -1,0 +1,170 @@
+{
+  "appName": "Creatio Notifications",
+  "appDescription": "Desktop notifications and management for Creatio CRM",
+  
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Info",
+    "search": "Search",
+    "filter": "Filter",
+    "all": "All",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No"
+  },
+  
+  "tabs": {
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "instructions": "Instructions",
+    "feedback": "Feedback"
+  },
+  
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications",
+    "emptyDescription": "Your Creatio notifications will appear here",
+    "unread": "Unread",
+    "read": "Read",
+    "markAsRead": "Mark as read",
+    "markAsUnread": "Mark as unread",
+    "deleteConfirm": "Delete this notification?",
+    "deleteSuccess": "Notification deleted",
+    "openInCreatio": "Open in Creatio",
+    "syncNow": "Sync now",
+    "lastSync": "Last sync",
+    "never": "Never",
+    "justNow": "Just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago",
+    "yesterday": "Yesterday",
+    "daysAgo": "{{count}} days ago"
+  },
+  
+  "notificationTypes": {
+    "visa": "Visa",
+    "reminder": "Reminder",
+    "system": "System",
+    "email": "Email",
+    "custom": "Custom",
+    "esn": "ESN"
+  },
+  
+  "visa": {
+    "vote": "Vote",
+    "positive": "Positive",
+    "negative": "Negative",
+    "canceled": "Canceled",
+    "voteSuccess": "Vote saved",
+    "voteError": "Vote error"
+  },
+  
+  "settings": {
+    "title": "Settings",
+    "connection": "Connection",
+    "creatioUrl": "Creatio URL",
+    "creatioUrlPlaceholder": "https://yourcompany.creatio.com",
+    "testConnection": "Test connection",
+    "connectionSuccess": "Connection successful",
+    "connectionError": "Connection error",
+    
+    "sync": "Synchronization",
+    "syncInterval": "Sync interval",
+    "syncIntervalUnit": "minutes",
+    "syncManual": "Manual",
+    
+    "notifications": "Notifications",
+    "deliveryMode": "Delivery mode",
+    "miniWindow": "Mini browser window",
+    "systemNotification": "System notification",
+    "notificationTimeout": "Display time",
+    "notificationTimeoutUnit": "seconds",
+    "manualClose": "Manual",
+    "repeatCount": "Repeat count",
+    "infinity": "Infinity",
+    "bringToFrontInterval": "Repeat interval",
+    "bringToFrontIntervalUnit": "seconds",
+    
+    "notificationTypes": "Notification types",
+    "enableType": "Enable {{type}}",
+    "typeColors": "Type colors",
+    
+    "language": "Language",
+    "selectLanguage": "Select language",
+    
+    "advanced": "Advanced",
+    "debugMode": "Debug mode",
+    "autoMarkAsRead": "Auto mark as read",
+    "showOnStartup": "Show on startup",
+    "enableSound": "Enable sound",
+    
+    "saveSuccess": "Settings saved",
+    "saveError": "Save error",
+    "resetConfirm": "Reset all settings?",
+    "resetSuccess": "Settings reset"
+  },
+  
+  "instructions": {
+    "title": "Instructions",
+    "welcome": "Welcome!",
+    "step1": "Step 1: Setup connection",
+    "step1Description": "Enter your Creatio instance URL in settings",
+    "step2": "Step 2: Authorization",
+    "step2Description": "Log in to Creatio in your browser. The extension will automatically use your session",
+    "step3": "Step 3: Configure notifications",
+    "step3Description": "Choose delivery mode and other notification display settings",
+    "step4": "Step 4: Done!",
+    "step4Description": "You will now receive notifications from Creatio",
+    "needHelp": "Need help?",
+    "contactUs": "Contact us"
+  },
+  
+  "feedback": {
+    "title": "Feedback",
+    "rating": "Rate this extension",
+    "message": "Your message",
+    "messagePlaceholder": "Share your thoughts, suggestions, or report issues...",
+    "send": "Send",
+    "sendSuccess": "Thank you for your feedback!",
+    "sendError": "Send error",
+    "ratingRequired": "Please provide a rating"
+  },
+  
+  "connection": {
+    "disconnected": "Disconnected",
+    "connecting": "Connecting...",
+    "connected": "Connected",
+    "error": "Connection error"
+  },
+  
+  "errors": {
+    "networkError": "Network error. Check your internet connection",
+    "authError": "Authentication error. Please log in to Creatio",
+    "storageError": "Storage error. Clear browser cache and try again",
+    "validationError": "Invalid data. Check your input",
+    "apiError": "Creatio API error. Try again later",
+    "unknownError": "Unknown error. Try again",
+    "invalidUrl": "Invalid URL format",
+    "invalidCreatioUrl": "URL must be a Creatio instance"
+  },
+  
+  "date": {
+    "justNow": "just now",
+    "minutesAgo": "min ago",
+    "hoursAgo": "h ago",
+    "yesterday": "yesterday",
+    "minShort": "m"
+  }
+}
