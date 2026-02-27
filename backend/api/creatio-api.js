@@ -220,10 +220,31 @@ class CreatioAPI {
     // METHOD 1: Try OData with CurrentUserContactId() function
     try {
       LOG("Attempting OData CurrentUserContactId() method...");
-      const r = await this.get("Contact", {
-        params: { "$filter": "Id eq CurrentUserContactId()" },
-        select: "Id,Name"
-      });
+      let r;
+      try {
+        r = await this.get("Contact", {
+          params: { "$filter": "Id eq CurrentUserContactId()" },
+          select: "Id,Name"
+        });
+      } catch (err) {
+        if (err.message && err.message.includes("AUTH_REQUIRED")) {
+          LOG("⚠️ Heartbeat trigger! Getting AUTH_REQUIRED. Refreshing session context by fetching /...");
+          try {
+            await fetch(this.baseUrl + "/", { method: "GET", credentials: "include", mode: "cors" });
+            LOG("✅ Heartbeat successful. Retrying OData.");
+            await this._refreshCsrf();
+            r = await this.get("Contact", {
+              params: { "$filter": "Id eq CurrentUserContactId()" },
+              select: "Id,Name"
+            });
+          } catch (hbErr) {
+            throw new Error("AUTH_REQUIRED persists after heartbeat: " + hbErr.message);
+          }
+        } else {
+          throw err;
+        }
+      }
+
       const j = this._ensureJsonOrThrow(r, "OData CurrentUserContactId");
       if (j?.value?.[0]?.Id) {
         const cid = j.value[0].Id;
@@ -447,12 +468,10 @@ class CreatioAPI {
 
     LOG("getDnAppUser: searching for contactId =", cid);
 
-    // ✅ ВИПРАВЛЕНО: Прибрано DnContactId з $select (поле не існує)
     const guidFilter = cid ? `guid'${cid}'` : "";
     const odataFilters = [
-      // ✅ Lookup-style first — most reliable across environments
-      { filter: `DnContact/Id eq ${guidFilter}`, name: "DnContact/Id (Lookup)" },
       { filter: `DnContactId eq ${guidFilter}`, name: "DnContactId (Guid field)" },
+      { filter: `DnContact/Id eq ${guidFilter}`, name: "DnContact/Id (Lookup)" },
       { filter: `Contact/Id eq ${guidFilter}`, name: "Contact/Id (No prefix)" },
       { filter: `ContactId eq ${guidFilter}`, name: "ContactId (Alternative)" },
       // Some Studio schemas accept bare GUID without guid'' wrapper
@@ -716,13 +735,15 @@ class CreatioAPI {
       fields?.DnContact?.Id ||
       await this.getContactId();
 
-    if (!contactId) throw new Error("createDnAppUser: no ContactId");
+    if (!contactId) {
+      throw new Error("Cannot create DnAppUser: ContactId is missing. Ensure the user is authenticated in Creatio.");
+    }
 
     // Поля згідно Notification.md spec
     const columnValues = {
       Items: {
-        "DnContact": this._cvGuid(contactId),
-        "DnFerstSeenOn": this._cvParam(fields?.DnFerstSeenOn || fields?.DnFirstSeenOn || new Date().toISOString(), 7), // DateTime
+        "DnContactId": this._cvGuid(contactId),
+        "DnFirstSeenOn": this._cvParam(fields?.DnFirstSeenOn || fields?.DnFerstSeenOn || new Date().toISOString(), 7), // DateTime
         "DnLastActivityOn": this._cvParam(fields?.DnLastActivityOn || new Date().toISOString(), 7),
         "DnNotes": this._cvText(fields?.DnNotes || ""),
         "DnLastIp": this._cvText(fields?.DnLastIp || ""),
@@ -730,11 +751,13 @@ class CreatioAPI {
         "DnTimeZone": this._cvText(fields?.DnTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Kyiv"),
         "DnLocale": this._cvText(fields?.DnLocale || navigator.language || "uk-UA"),
         "DnExternalUserId": this._cvText(fields?.DnExternalUserId || ""),
+        "DnWebPushEndpoint": this._cvText(fields?.DnWebPushEndpoint || ""),
+        "DnBrowserFingerprint": this._cvText(fields?.DnBrowserFingerprint || ""),
         "DnIsActive": this._cvBool(fields?.DnIsActive !== undefined ? fields.DnIsActive : true),
         "DnSessionCount": this._cvParam(fields?.DnSessionCount || 1, 4), // Integer
         "DnDaysUntilDeactivation": this._cvParam(fields?.DnDaysUntilDeactivation || 14, 4),
-        "DnDaysUntiDelete": this._cvParam(fields?.DnDaysUntiDelete || fields?.DnDaysUntilDelete || 30, 4),
-        "DnNotificationEnabled": this._cvBool(fields?.DnNotificationEnabled ?? fields?.DnNotificationsEnabled ?? true),
+        "DnDaysUntilDelete": this._cvParam(fields?.DnDaysUntilDelete || fields?.DnDaysUntiDelete || 30, 4),
+        "DnNotificationsEnabled": this._cvBool(fields?.DnNotificationsEnabled ?? fields?.DnNotificationEnabled ?? true),
         "DnReceiveNotifications": this._cvBool(fields?.DnReceiveNotifications !== undefined ? fields.DnReceiveNotifications : true),
         "DnReceiveNotificationsApproval": this._cvBool(fields?.DnReceiveNotificationsApproval !== undefined ? fields.DnReceiveNotificationsApproval : true),
         "DnReceiveNotificationsEmail": this._cvBool(fields?.DnReceiveNotificationsEmail !== undefined ? fields.DnReceiveNotificationsEmail : true),
@@ -749,6 +772,8 @@ class CreatioAPI {
       RootSchemaName: "DnAppUser",
       ColumnValues: columnValues
     };
+
+    console.log("FINAL JSON PAYLOAD (createDnAppUser):", JSON.stringify(body, null, 2));
 
     try {
       LOG("🔄 Trying DataService InsertQuery...");
@@ -783,10 +808,11 @@ class CreatioAPI {
 
     const allowed = [
       'DnLastActivityOn', 'DnLastIp', 'DnLastUserAgent', 'DnSessionCount',
-      'DnTimeZone', 'DnLocale', 'DnDaysUntilDeactivation', 'DnDaysUntiDelete',
-      'DnIsActive', 'DnNotificationEnabled', 'DnReceiveNotifications', 'DnReceiveNotificationsApproval',
+      'DnTimeZone', 'DnLocale', 'DnDaysUntilDeactivation', 'DnDaysUntilDelete',
+      'DnIsActive', 'DnNotificationsEnabled', 'DnReceiveNotifications', 'DnReceiveNotificationsApproval',
       'DnReceiveNotificationsEmail', 'DnReceiveNotificationsFeed', 'DnReceiveNotificationsProcess',
-      'DnReceiveNotificationsTask', 'DnWebPushAllowed', 'DnExternalUserId', 'DnNotes'
+      'DnReceiveNotificationsTask', 'DnWebPushAllowed', 'DnExternalUserId', 'DnNotes',
+      'DnWebPushEndpoint', 'DnBrowserFingerprint'
     ];
 
     const Items = {};
@@ -800,7 +826,8 @@ class CreatioAPI {
         } else if (key.startsWith('DnIs') || key.includes('Enabled') || key.includes('Receive') || key.includes('Allowed')) {
           Items[key] = { "Expression": { "ExpressionType": 2, "Parameter": { "DataValueType": 12, "Value": !!fields[key] } } };
         } else {
-          Items[key] = { "Expression": { "ExpressionType": 2, "Parameter": { "DataValueType": 1, "Value": String(fields[key]) } } };
+          const val = fields[key] === null ? "" : String(fields[key]);
+          Items[key] = { "Expression": { "ExpressionType": 2, "Parameter": { "DataValueType": 1, "Value": val } } };
         }
       }
     }
@@ -815,6 +842,8 @@ class CreatioAPI {
         RightExpression: { ExpressionType: 2, Parameter: { DataValueType: 10, Value: dnAppUserId } }
       }
     };
+
+    console.log("FINAL JSON PAYLOAD (updateDnAppUser):", JSON.stringify(body, null, 2));
 
     try {
       LOG("🔄 Trying DataService UpdateQuery...");

@@ -4273,3 +4273,49 @@ function maskSensitiveData(logEntry) {
 5. Початок Фази 1 розробки
 
 [+ interface design](https://www.notion.so/interface-design-28cc6f628f0180ddb56ae91030b6209d?pvs=21)
+
+
+
+
+**DnAppUser**
+Повний опис обекта DnAppUser в Creatio
+
+<EntityType Name="DnAppUser">
+<Key>
+<PropertyRef Name="Id"/>
+</Key>
+<Property Name="Id" Type="Edm.Guid"/>
+<Property Name="CreatedOn" Type="Edm.DateTimeOffset"/>
+<Property Name="CreatedById" Type="Edm.Guid"/>
+<Property Name="ModifiedOn" Type="Edm.DateTimeOffset"/>
+<Property Name="ModifiedById" Type="Edm.Guid"/>
+<Property Name="ProcessListeners" Type="Edm.Int32"/>
+<Property Name="DnSysAdminUnitId" Type="Edm.Guid"/>
+<Property Name="DnContactId" Type="Edm.Guid"/>
+<Property Name="DnNotes" Type="Edm.String" Nullable="false"/>
+<Property Name="DnSessionCount" Type="Edm.Int32"/>
+<Property Name="DnLastIp" Type="Edm.String" Nullable="false"/>
+<Property Name="DnLastUserAgent" Type="Edm.String" Nullable="false"/>
+<Property Name="DnWebPushAllowed" Type="Edm.Boolean"/>
+<Property Name="DnNotificationsEnabled" Type="Edm.Boolean"/>
+<Property Name="DnTimeZone" Type="Edm.String" Nullable="false"/>
+<Property Name="DnLocale" Type="Edm.String" Nullable="false"/>
+<Property Name="DnFirstSeenOn" Type="Edm.DateTimeOffset"/>
+<Property Name="DnLastActivityOn" Type="Edm.DateTimeOffset"/>
+<Property Name="DnIsActive" Type="Edm.Boolean"/>
+<Property Name="DnWebPushEndpoint" Type="Edm.String" Nullable="false"/>
+<Property Name="DnBrowserFingerprint" Type="Edm.String" Nullable="false"/>
+<Property Name="DnExternalUserId" Type="Edm.String" Nullable="false"/>
+<Property Name="DnReceiveNotificationsTask" Type="Edm.Boolean"/>
+<Property Name="DnReceiveNotificationsProcess" Type="Edm.Boolean"/>
+<Property Name="DnReceiveNotifications" Type="Edm.Boolean"/>
+<Property Name="DnReceiveNotificationsEmail" Type="Edm.Boolean"/>
+<Property Name="DnReceiveNotificationsFeed" Type="Edm.Boolean"/>
+<Property Name="DnReceiveNotificationsApproval" Type="Edm.Boolean"/>
+<Property Name="DnDaysUntilDelete" Type="Edm.Int32"/>
+<Property Name="DnDaysUntilDeactivation" Type="Edm.Int32"/>
+<NavigationProperty Name="CreatedBy" Type="Terrasoft.Configuration.OData.Contact"/>
+<NavigationProperty Name="ModifiedBy" Type="Terrasoft.Configuration.OData.Contact"/>
+<NavigationProperty Name="DnSysAdminUnit" Type="Terrasoft.Configuration.OData.SysAdminUnit" Partner="DnAppUserCollectionByDnSysAdminUnit"/>
+<NavigationProperty Name="DnContact" Type="Terrasoft.Configuration.OData.Contact" Partner="DnAppUserCollectionByDnContact"/>
+</EntityType>

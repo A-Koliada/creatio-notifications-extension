@@ -212,20 +212,19 @@ async function initializeBackend(creatioUrl, options = {}) {
           ...(options.headers || {})
         };
 
-        // For non-GET requests, Creatio expects BPMCSRF header
-        if (method !== 'GET' && method !== 'HEAD') {
-          const csrf = await getBpmCsrfToken();
-          if (csrf) {
-            headers['BPMCSRF'] = csrf;
-            logger.debug('[ServiceWorker] BPMCSRF token added to', method, 'request');
-          } else {
-            logger.warn('[ServiceWorker] No BPMCSRF token, request may fail with 403');
-          }
+        // For ALL requests, Creatio expects BPMCSRF header if available for API access
+        const csrf = await getBpmCsrfToken();
+        if (csrf) {
+          headers['BPMCSRF'] = csrf;
+          logger.debug('[ServiceWorker] BPMCSRF token added to', method, 'request');
+        } else {
+          logger.warn('[ServiceWorker] No BPMCSRF token, request may fail with 403 or 401');
         }
 
         const response = await fetch(fullUrl, {
           method,
           headers,
+          mode: 'cors',
           body: options.body ? JSON.stringify(options.body) : undefined,
           credentials: 'include'
         });
